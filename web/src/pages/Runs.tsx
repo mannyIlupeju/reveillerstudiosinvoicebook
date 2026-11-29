@@ -80,10 +80,13 @@ export default function Runs() {
             const o = runOrder(r, txns, invoices);
             const supplier = suppliers.find((x) => x.id === r.supplierId);
             // While the quote isn't fully paid, project the cost from the quote so unit cost isn't understated.
-            const estimating = o.status !== 'paid' && !!r.quotedCadCents;
-            const projected = estimating ? s.total - o.paidCad + Math.max(r.quotedCadCents || 0, o.paidCad) : s.total;
-            const unit = r.units ? projected / r.units : 0;
-            const m = (price: number | null) => (price && r.units ? (price - unit) / price : null);
+            // A cost sheet, when there is one, is the fullest picture: it wins over the books-based figures.
+            const cs = r.costSheet?.count ? r.costSheet : null;
+            const perUnits = cs ? r.sellableUnits || r.units : r.units;
+            const estimating = cs ? cs.estimateCadCents > 0 : o.status !== 'paid' && !!r.quotedCadCents;
+            const projected = cs ? cs.totalCadCents : estimating ? s.total - o.paidCad + Math.max(r.quotedCadCents || 0, o.paidCad) : s.total;
+            const unit = perUnits ? projected / perUnits : 0;
+            const m = (price: number | null) => (price && perUnits ? (price - unit) / price : null);
             const other = s.costs.filter((t) => !t.runPayment);
             return (
               <article className="run" key={r.id}>
@@ -120,8 +123,8 @@ export default function Runs() {
                 )}
 
                 <div className="kv">
-                  <div><span>Total cost{estimating ? ' (est.)' : ''}</span><b>{fmt(Math.round(projected))}</b></div>
-                  <div><span>Unit cost{estimating ? ' (est.)' : ''}</span><b>{r.units ? fmt(Math.round(unit)) : '—'}</b></div>
+                  <div><span>{cs ? 'Landed cost' : 'Total cost'}{estimating ? ' (est.)' : ''}</span><b>{fmt(Math.round(projected))}</b></div>
+                  <div><span>{cs ? 'Per sellable unit' : 'Unit cost'}{estimating ? ' (est.)' : ''}</span><b>{perUnits ? fmt(Math.round(unit)) : '—'}</b></div>
                   <div><span>Retail {r.retailPriceCents ? fmt(r.retailPriceCents) : ''}</span><b className={m(r.retailPriceCents) !== null && m(r.retailPriceCents)! < 0.5 ? 'neg' : ''}>{pct(m(r.retailPriceCents))} margin</b></div>
                   <div><span>Wholesale {r.wholesalePriceCents ? fmt(r.wholesalePriceCents) : ''}</span><b>{pct(m(r.wholesalePriceCents))} margin</b></div>
                 </div>
@@ -138,6 +141,12 @@ export default function Runs() {
                     </div>
                   );
                 })()}
+                <Link to={`/production/${r.id}/costs`} className="costsheet-link">
+                  <span className="k">Cost sheet</span>
+                  {cs ? (
+                    <span>{cs.count} cost{cs.count === 1 ? '' : 's'}{cs.estimateCadCents ? ` · ${fmt(cs.estimateCadCents)} still estimated` : ' · all actual'} · figures above come from it. Open →</span>
+                  ) : <span className="sub">Break down fabric, trims, sewing and freight to get a true cost per unit →</span>}
+                </Link>
                 {r.notes && <p className="sub" style={{ margin: 0 }}>{r.notes}</p>}
                 {editor && <div className="row"><button className="btn small" onClick={() => setEditing(r)}>Edit run & payments</button><button className="btn small" onClick={() => setCostFor(r)}>+ Other cost</button></div>}
               </article>

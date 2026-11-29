@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { q, one, tx, newId } from '../db.js';
 import { ah, parse, HttpError, audit, DATE_RE, money, today } from '../util.js';
 import { CURRENCIES, toCad } from '../fx.js';
+import { LINE_CAD_SQL } from '../costing.js';
 import { requireRole } from '../auth.js';
 import { EXPENSE_CATEGORIES, LINES, FREQUENCIES, RUN_STATUSES, DEFAULT_SETTINGS } from '../constants.js';
 import { runJobs } from '../jobs.js';
@@ -33,7 +34,10 @@ const SELECT_RUNS = `
   SELECT pr.*, COALESCE((
     SELECT json_agg(json_build_object('id', h.id, 'date', h.date, 'amountCents', h.amount_cents, 'party', h.party,
       'description', h.description, 'category', h.category) ORDER BY h.date NULLS FIRST, h.created_at)
-    FROM run_history_costs h WHERE h.run_id = pr.id), '[]') AS history_costs
+    FROM run_history_costs h WHERE h.run_id = pr.id), '[]') AS history_costs,
+  (SELECT json_build_object('count', count(*), 'totalCadCents', COALESCE(sum(${LINE_CAD_SQL('c', 'pr')}), 0)::bigint,
+      'estimateCadCents', COALESCE(sum(${LINE_CAD_SQL('c', 'pr')}) FILTER (WHERE c.stage = 'ESTIMATE'), 0)::bigint)
+    FROM run_costs c WHERE c.run_id = pr.id) AS cost_sheet
   FROM production_runs pr`;
 runs.get('/', ah(async (_req, res) => res.json({ runs: await q(`${SELECT_RUNS} ORDER BY pr.date DESC, pr.created_at DESC`) })));
 

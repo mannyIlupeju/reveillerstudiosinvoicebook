@@ -42,6 +42,9 @@ export type Run = {
   quotedCurrency: string;
   quotedCadCents: number | null;
   historyCosts: HistoryCost[];
+  sellableUnits: number | null;
+  targetMarginPct: string | number;
+  costSheet: { count: number; totalCadCents: number; estimateCadCents: number };
 };
 
 export type Rule = {
@@ -159,4 +162,31 @@ export type StockItem = {
   photoIds: string[];
   createdAt: string;
   updatedAt: string;
+};
+
+export type CostLine = {
+  id: string;
+  runId: string;
+  category: string;
+  description: string;
+  supplierId: string | null;
+  supplierName: string | null;
+  basis: 'RUN' | 'UNIT';
+  quantity: string | number;
+  unit: string;
+  unitPriceCents: string | number;
+  currency: 'CAD' | 'USD';
+  wastePct: string | number;
+  fxRate: string | number | null;
+  totalCents: number;
+  totalCadCents: number;
+  stage: 'ESTIMATE' | 'ACTUAL';
+  date: string;
+  txnId: string | null;
+  txnAmountCents: number | null;
+  notes: string;
+};
+export type UnlinkedCost = {
+  id: string; date: string; amountCents: number; party: string; description: string; category: string;
+  originalAmountCents: number | null; originalCurrency: string | null; runPayment: 'DEPOSIT' | 'FINAL' | null;
 };

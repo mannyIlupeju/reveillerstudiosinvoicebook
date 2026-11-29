@@ -20,6 +20,7 @@ import ImportSuppliers from './pages/ImportSuppliers';
 import Team from './pages/Team';
 import SettingsPage from './pages/Settings';
 import Orders from './pages/Orders';
+import CostSheet from './pages/CostSheet';
 import { OrderSummaryProvider, useOrderSummary } from './lib/orders';
 
 const MonthCtx = createContext<[string, (m: string) => void]>(null!);
@@ -117,6 +118,7 @@ function Shell() {
                 <Route path="/production" element={<Runs />} />
                 <Route path="/suppliers" element={<Suppliers />} />
                 <Route path="/suppliers/import" element={editor ? <ImportSuppliers /> : <Navigate to="/suppliers" />} />
+                <Route path="/production/:id/costs" element={<CostSheet />} />
                 <Route path="/production/import" element={editor ? <ImportRuns /> : <Navigate to="/production" />} />
                 <Route path="/budgets" element={<Budgets />} />
                 <Route path="/recurring" element={<Recurring />} />

@@ -389,3 +389,55 @@ button.prod-name { background: none; border: 0; padding: 0; color: inherit; }
 .price-row .grow { flex: 1 1 140px; }
 .price-row .field > span { font-size: 12.5px; color: var(--muted); font-weight: 500; }
 .price-row .toggle button { min-height: 36px; }
+
+/* Cost sheet */
+.crumbs { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+.crumbs a { color: var(--muted); }
+.costsheet-link { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px dashed var(--line); text-decoration: none; color: var(--ink); font-size: 13.5px; }
+.costsheet-link:hover { border-color: var(--ink); border-style: solid; }
+.costsheet-link .k { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.costsheet-link b { font-family: var(--mono); font-weight: 500; }
+.cost-top { align-items: start; }
+.stackbar { display: flex; height: 14px; background: var(--bg); margin: 4px 0 14px; overflow: hidden; }
+.stackbar span { display: block; height: 100%; min-width: 2px; }
+.sw { display: inline-block; width: 10px; height: 10px; margin-right: 8px; vertical-align: -1px; }
+table.mini { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.mini th, table.mini td { padding: 7px 4px; border-bottom: 1px solid var(--line); text-align: left; }
+table.mini th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 500; }
+table.mini .amt, table.costs .amt { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.mini tr.tot td { font-weight: 600; border-bottom: 0; }
+.pricing-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; margin-bottom: 10px; }
+.pricing-form label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--muted); font-weight: 500; }
+.pricing-form input { color: var(--ink); font-size: 15px; }
+.pricing-form small { font-size: 11.5px; font-weight: 400; }
+.pricing-kv { margin-top: 14px; }
+.hint.neg { color: var(--crit); }
+.table-wrap { overflow-x: auto; }
+table.costs { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 720px; }
+table.costs th, table.costs td { padding: 9px 8px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+table.costs thead th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 500; }
+table.costs tr.cat-row th { background: var(--bg); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; font-weight: 600; padding: 7px 8px; }
+table.costs td .sub, table.costs td.sub { font-size: 12.5px; color: var(--muted); }
+table.costs td .pill { margin: 0 4px 4px 0; }
+table.costs td.actions { text-align: right; white-space: nowrap; }
+table.costs tfoot th { font-size: 14px; border-bottom: 0; padding-top: 12px; }
+table.costs .linkish { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; font-weight: 500; }
+table.costs .linkish:hover { text-decoration: underline; }
+.cost-calc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: end; }
+.cost-calc .field > span, .field > span { font-size: 12.5px; color: var(--muted); font-weight: 500; display: block; margin-bottom: 4px; }
+.cost-calc .toggle button { min-height: 36px; }
+.cost-preview { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; background: var(--bg); padding: 10px 12px; }
+.cost-preview span { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.cost-preview b { font-family: var(--mono); font-weight: 500; font-size: 18px; margin-right: 8px; }
+.cost-preview small { color: var(--muted); font-size: 12px; }
+.cost-preview .formula { grid-column: 1 / -1; font-size: 12.5px; color: var(--muted); font-family: var(--mono); }
+.banner.warn { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+@media (max-width: 700px) {
+  .cost-calc { grid-template-columns: 1fr 1fr; }
+  .pricing-form { grid-template-columns: 1fr; }
+}
+
+.mb label.check { flex-direction: row; align-items: center; gap: 8px; color: var(--ink); font-size: 14px; justify-content: flex-start; }
+.mb label.check input { width: auto; min-height: 0; margin: 0; }
+.panel > .btn.small { align-self: flex-start; }
+.pricing-save { display: inline-flex; width: auto; }

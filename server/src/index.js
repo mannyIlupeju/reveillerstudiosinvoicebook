@@ -16,6 +16,7 @@ import inventoryRoutes from './routes/inventory.js';
 import supplierRoutes, { fxRoutes } from './routes/suppliers.js';
 import orderRoutes from './routes/orders.js';
 import stockRoutes, { stockPhotos } from './routes/stock.js';
+import costRoutes from './routes/costs.js';
 import { runJobs } from './jobs.js';
 
 const app = express();
@@ -66,6 +67,7 @@ app.use('/api/suppliers', supplierRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/stock', stockRoutes);
 app.use('/api/stock-photos', stockPhotos);
+app.use('/api', costRoutes);
 app.use('/api/fx', fxRoutes);
 app.use('/api/settings', settings);
 app.use('/api/activity', activity);
