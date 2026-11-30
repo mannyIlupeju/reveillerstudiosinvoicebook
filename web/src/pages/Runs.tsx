@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import Modal from '../components/Modal';
 import TxnModal from '../components/TxnModal';
 import { api } from '../lib/api';
@@ -148,7 +148,11 @@ export default function Runs() {
                   ) : <span className="sub">Break down fabric, trims, sewing and freight to get a true cost per unit →</span>}
                 </Link>
                 {r.notes && <p className="sub" style={{ margin: 0 }}>{r.notes}</p>}
-                {editor && <div className="row"><button className="btn small" onClick={() => setEditing(r)}>Edit run & payments</button><button className="btn small" onClick={() => setCostFor(r)}>+ Other cost</button></div>}
+                <div className="row">
+                  <Link className="btn small primary" to={`/production/${r.id}/costs`}>{cs ? 'Open cost sheet' : 'Cost sheet'}</Link>
+                  {editor && <button className="btn small" onClick={() => setEditing(r)}>Edit run & payments</button>}
+                  {editor && <button className="btn small" onClick={() => setCostFor(r)}>+ Other cost</button>}
+                </div>
               </article>
             );
           })}
@@ -170,6 +174,7 @@ const payDraft = (t: Txn | null, cur: string): PayDraft => ({
 export function RunModal({ run, onClose }: { run: Run | null; onClose: () => void }) {
   const { txns, invoices, reload } = useBooks();
   const toast = useToast();
+  const navigate = useNavigate();
   const order = run ? runOrder(run, txns, invoices) : null;
   const [name, setName] = useState(run?.name || '');
   const [line, setLine] = useState(run?.line || 'RVS');
@@ -218,7 +223,8 @@ export function RunModal({ run, onClose }: { run: Run | null; onClose: () => voi
       await api(`/runs/${id}/payments/${kind.toLowerCase()}`, { method: 'PUT', body: { amountCents: toCents(p.amount), currency, date: p.date, cadCents: cad && cad > 0 ? cad : null } });
     }
     await reload();
-    toast(run ? 'Run updated' : 'Run created');
+    if (run) toast('Run updated');
+    else { toast('Run created. Add its costs here.'); navigate(`/production/${id}/costs`); }
   };
   const remove = async () => { await api(`/runs/${run!.id}`, { method: 'DELETE' }); await reload(); toast('Run deleted'); };
   const removeHistory = async (costId: string) => {
@@ -239,7 +245,12 @@ export function RunModal({ run, onClose }: { run: Run | null; onClose: () => voi
   );
 
   return (
-    <Modal wide title={run ? 'Edit production run' : 'New production run'} onClose={onClose} onSubmit={save} onDelete={run ? remove : undefined}>
+    <Modal wide title={run ? 'Edit production run' : 'New production run'} onClose={onClose} onSubmit={save} onDelete={run ? remove : undefined} submitLabel={run ? 'Save' : 'Save and add costs'}>
+      {run ? (
+        <p className="hint full callout">Itemised costs (fabric, trims, sewing, freight) live on this run’s <Link to={`/production/${run.id}/costs`} onClick={onClose}>cost sheet →</Link></p>
+      ) : (
+        <p className="hint full callout">Step 1: name the run and set the units. Step 2: after saving, its cost sheet opens so you can add fabric, trims, sewing, freight and the rest.</p>
+      )}
       <label className="full">Run name<input id="r-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. RVS Drop 03 hoodies" autoFocus /></label>
       <label>Line<select id="r-line" value={line} onChange={(e) => setLine(e.target.value)}>{LINES.map((l) => <option key={l}>{l}</option>)}</select></label>
       <label>Status<select id="r-status" value={status} onChange={(e) => setStatus(e.target.value)}>{RUN_STATUSES.map((s) => <option key={s}>{s}</option>)}</select></label>

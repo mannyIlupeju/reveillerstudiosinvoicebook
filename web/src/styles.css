@@ -441,3 +441,4 @@ table.costs .linkish:hover { text-decoration: underline; }
 .mb label.check input { width: auto; min-height: 0; margin: 0; }
 .panel > .btn.small { align-self: flex-start; }
 .pricing-save { display: inline-flex; width: auto; }
+.hint.callout { background: var(--accent-soft); color: var(--ink); padding: 10px 12px; margin: 0; border-left: 2px solid var(--brand); }
