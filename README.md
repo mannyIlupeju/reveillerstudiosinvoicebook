@@ -71,3 +71,15 @@ Optional, for near-instant updates: in the app's configuration add a webhook for
 ## Backups
 
 Render takes daily backups of paid Postgres databases. You can also download a full CSV of all transactions from the Transactions page at any time.
+
+## Weekly email digest
+
+Every Monday from 8am (Toronto) the app emails the team a summary: drops and days to launch, actions needed,
+launch items and marketing due in the next 7 days, what's waiting or blocked, and supplier updates.
+It uses [Resend](https://resend.com). To switch it on, set on the server:
+
+- `RESEND_API_KEY`: from Resend, after verifying your sending domain there
+- `DIGEST_FROM`: e.g. `Reveillerstudios CRM <crm@reveillerstudios.com>` (an address on the verified domain)
+- `APP_URL` (optional): e.g. `https://reveiller-books.onrender.com`, for the link in the email
+
+Owners can preview the email and send themselves a test from Updates.

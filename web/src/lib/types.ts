@@ -190,3 +190,32 @@ export type UnlinkedCost = {
   id: string; date: string; amountCents: number; party: string; description: string; category: string;
   originalAmountCents: number | null; originalCurrency: string | null; runPayment: 'DEPOSIT' | 'FINAL' | null;
 };
+
+export type Drop = {
+  id: string; name: string; launchDate: string | null; status: 'Planning' | 'In progress' | 'Launched' | 'Cancelled';
+  goal: string; notes: string; itemCount: number; itemsDone: number; stepCount: number; stepsDone: number;
+};
+export type LaunchItem = {
+  id: string; dropId: string; title: string; kind: string; status: 'Not started' | 'In progress' | 'Waiting' | 'Blocked' | 'Done';
+  ownerId: string | null; ownerName: string | null; dueDate: string | null; waitingOn: string; runId: string | null; runName: string | null; runStatus: string | null;
+  supplierId: string | null; supplierName: string | null; notes: string; dropName: string; launchDate: string | null;
+};
+export type MarketingStep = {
+  id: string; dropId: string | null; dropName: string | null; title: string; purpose: string; why: string; channel: string; format: string;
+  status: 'Idea' | 'Planned' | 'In production' | 'Scheduled' | 'Live' | 'Done' | 'Cancelled';
+  ownerId: string | null; ownerName: string | null; dueDate: string | null; spendCents: number; reach: number | null; clicks: number | null;
+  orders: number | null; revenueCents: number | null; link: string; notes: string;
+};
+export type Update = {
+  id: string; source: 'manual' | 'supplier-chat' | 'system'; summary: string; detail: string; supplierId: string | null; supplierName: string | null;
+  runId: string | null; runName: string | null; dropId: string | null; dropName: string | null; actionNeeded: string; resolved: boolean; happenedOn: string; createdByName: string | null;
+};
+export type Week = {
+  today: string; weekStart: string; weekEnd: string; emailConfigured: boolean;
+  drops: { id: string; name: string; launchDate: string | null; status: string; itemCount: number; itemsDone: number; itemsLate: number; daysToLaunch: number | null }[];
+  items: (LaunchItem & { late: boolean; dueIn: number | null })[];
+  steps: (MarketingStep & { late: boolean; dueIn: number | null })[];
+  updates: Update[]; actions: Update[]; orders: { count: number; late: number } | null;
+};
+export type Teammate = { id: string; name: string; role: string };
+export type LaunchMeta = { kinds: string[]; itemStatuses: string[]; purposes: string[]; stepStatuses: string[]; channels: string[]; formats: string[] };

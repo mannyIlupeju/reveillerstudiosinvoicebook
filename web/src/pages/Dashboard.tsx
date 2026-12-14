@@ -7,6 +7,7 @@ import { fmt, fmtK, monthLabel, shiftMonth, sum } from '../lib/format';
 import TxnTable from '../components/TxnTable';
 import TxnModal from '../components/TxnModal';
 import ProductionBoard from '../components/ProductionBoard';
+import ThisWeek from '../components/ThisWeek';
 import { STAGE_LABEL, STAGE_PILL, ago, isLate, useOrderSummary } from '../lib/orders';
 import type { Txn } from '../lib/types';
 
@@ -55,6 +56,7 @@ export default function Dashboard({ onAdd }: { onAdd: () => void }) {
         <div className="tile"><span className="k">Owed to you</span><span className="v">{fmt(sum(openR, (i) => i.amountCents))}</span><span className="s">{openR.length} open · {openR.filter((i) => invStatus(i) === 'overdue').length} overdue</span></div>
         <div className="tile"><span className="k">You owe</span><span className="v">{fmt(sum(openP, (i) => i.amountCents))}</span><span className="s">{openP.length} open bill{openP.length === 1 ? '' : 's'}</span></div>
       </section>
+      <ThisWeek />
       <OrdersPanel />
       <ProductionBoard />
       <section className="grid2">

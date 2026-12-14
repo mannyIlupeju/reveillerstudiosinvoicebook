@@ -21,6 +21,9 @@ import Team from './pages/Team';
 import SettingsPage from './pages/Settings';
 import Orders from './pages/Orders';
 import CostSheet from './pages/CostSheet';
+import Launch from './pages/Launch';
+import Marketing from './pages/Marketing';
+import Updates from './pages/Updates';
 import { OrderSummaryProvider, useOrderSummary } from './lib/orders';
 
 const MonthCtx = createContext<[string, (m: string) => void]>(null!);
@@ -55,6 +58,7 @@ function Shell() {
 
   const groups: { label: string; links: [string, string][] }[] = [
     { label: 'Books', links: [['/', 'Dashboard'], ['/transactions', 'Transactions'], ['/invoices', 'Invoices'], ['/budgets', 'Budgets'], ['/recurring', 'Recurring']] },
+    { label: '2027 launch', links: [['/launch', 'Drops'], ['/marketing', 'Marketing'], ['/updates', 'Updates']] },
     { label: 'Shop', links: [['/orders', 'Orders'], ['/inventory', 'Inventory']] },
     { label: 'Production', links: [['/production', 'Production runs'], ['/suppliers', 'Suppliers']] },
     {
@@ -115,6 +119,9 @@ function Shell() {
                 <Route path="/invoices" element={<Invoices />} />
                 <Route path="/inventory" element={<Inventory />} />
                 <Route path="/orders" element={<Orders />} />
+                <Route path="/launch" element={<Launch />} />
+                <Route path="/marketing" element={<Marketing />} />
+                <Route path="/updates" element={<Updates />} />
                 <Route path="/production" element={<Runs />} />
                 <Route path="/suppliers" element={<Suppliers />} />
                 <Route path="/suppliers/import" element={editor ? <ImportSuppliers /> : <Navigate to="/suppliers" />} />
