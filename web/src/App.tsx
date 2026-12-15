@@ -24,6 +24,9 @@ import CostSheet from './pages/CostSheet';
 import Launch from './pages/Launch';
 import Marketing from './pages/Marketing';
 import Updates from './pages/Updates';
+import Tasks from './pages/Tasks';
+import { Bell, NotificationProvider, useNotifications } from './lib/notify';
+import { api } from './lib/api';
 import { OrderSummaryProvider, useOrderSummary } from './lib/orders';
 
 const MonthCtx = createContext<[string, (m: string) => void]>(null!);
@@ -38,7 +41,7 @@ export default function App() {
   if (loc.pathname.startsWith('/invite/')) return <Routes><Route path="/invite/:token" element={<AcceptInvite />} /></Routes>;
   if (!ready) return <div className="center muted">Loading…</div>;
   if (!user) return <Login />;
-  return <BooksProvider><OrderSummaryProvider><Shell /></OrderSummaryProvider></BooksProvider>;
+  return <BooksProvider><OrderSummaryProvider><NotificationProvider><Shell /></NotificationProvider></OrderSummaryProvider></BooksProvider>;
 }
 
 const ROLE_LABEL = { OWNER: 'Owner', EDITOR: 'Editor', VIEWER: 'Viewer' } as const;
@@ -54,10 +57,12 @@ function Shell() {
   const [navOpen, setNavOpen] = useState(false);
   const editor = canEdit(user);
   const { summary } = useOrderSummary();
-  const badges: Record<string, number> = { '/orders': summary?.count || 0 };
+  const { mine } = useMyCount();
+  const badges: Record<string, number> = { '/orders': summary?.count || 0, '/tasks': mine };
 
   const groups: { label: string; links: [string, string][] }[] = [
-    { label: 'Books', links: [['/', 'Dashboard'], ['/transactions', 'Transactions'], ['/invoices', 'Invoices'], ['/budgets', 'Budgets'], ['/recurring', 'Recurring']] },
+    { label: 'Team', links: [['/', 'Dashboard'], ['/tasks', 'Tasks']] },
+    { label: 'Books', links: [ ['/transactions', 'Transactions'], ['/invoices', 'Invoices'], ['/budgets', 'Budgets'], ['/recurring', 'Recurring']] },
     { label: '2027 launch', links: [['/launch', 'Drops'], ['/marketing', 'Marketing'], ['/updates', 'Updates']] },
     { label: 'Shop', links: [['/orders', 'Orders'], ['/inventory', 'Inventory']] },
     { label: 'Production', links: [['/production', 'Production runs'], ['/suppliers', 'Suppliers']] },
@@ -107,6 +112,7 @@ function Shell() {
               <label htmlFor="month" className="hide-sm">Month</label>
               <input type="month" id="month" value={month[0]} onChange={(e) => /^\d{4}-\d{2}$/.test(e.target.value) && month[1](e.target.value)} />
               {editor && <button className="btn primary" onClick={() => setAdding(true)}>+ Add entry</button>}
+              <Bell />
             </div>
           </header>
           <main>
@@ -122,6 +128,7 @@ function Shell() {
                 <Route path="/launch" element={<Launch />} />
                 <Route path="/marketing" element={<Marketing />} />
                 <Route path="/updates" element={<Updates />} />
+                <Route path="/tasks" element={<Tasks />} />
                 <Route path="/production" element={<Runs />} />
                 <Route path="/suppliers" element={<Suppliers />} />
                 <Route path="/suppliers/import" element={editor ? <ImportSuppliers /> : <Navigate to="/suppliers" />} />
@@ -141,6 +148,15 @@ function Shell() {
       {adding && <TxnModal onClose={() => setAdding(false)} />}
     </MonthCtx.Provider>
   );
+}
+
+// Open tasks assigned to me, for the sidebar badge. Refreshes when notifications change.
+function useMyCount() {
+  const { unread } = useNotifications();
+  const loc = useLocation();
+  const [mine, setMine] = useState(0);
+  useEffect(() => { api<{ tasks: unknown[] }>('/tasks/mine').then((r) => setMine(r.tasks.length)).catch(() => {}); }, [unread, loc.pathname]);
+  return { mine };
 }
 
 function Profile() {

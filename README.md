@@ -83,3 +83,19 @@ It uses [Resend](https://resend.com). To switch it on, set on the server:
 - `APP_URL` (optional): e.g. `https://reveiller-books.onrender.com`, for the link in the email
 
 Owners can preview the email and send themselves a test from Updates.
+
+## Tasks and notifications
+
+Tasks (sidebar → Team → Tasks) can be assigned to anyone, with a category, due date, priority and comments.
+Type `@Name` in a comment to notify someone. Each person can pin up to three tasks to "Today's focus" on their dashboard.
+
+People are notified when they're assigned a task, launch item or marketing step, mentioned, when someone comments
+on their task, when a task they created is finished, and each morning from 8am when something of theirs is due tomorrow,
+due today or overdue. Notifications go to:
+
+- **The bell** in the app (always on).
+- **Phone and desktop push**: each person turns it on in Settings → Notifications on each device. On iPhone, first add the
+  CRM to the Home Screen from Safari (Share → Add to Home Screen) and open it from there. Push keys are generated
+  automatically and stored in the database; set `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` only to use your own.
+- **Email** when assigned or mentioned, plus an optional morning email of your tasks. Uses the same Resend settings as
+  the weekly digest; set `APP_URL` so the emails link back to the task.

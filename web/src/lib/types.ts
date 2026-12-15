@@ -219,3 +219,16 @@ export type Week = {
 };
 export type Teammate = { id: string; name: string; role: string };
 export type LaunchMeta = { kinds: string[]; itemStatuses: string[]; purposes: string[]; stepStatuses: string[]; channels: string[]; formats: string[] };
+
+export type TaskStatus = 'To do' | 'In progress' | 'Waiting' | 'Done';
+export type Task = {
+  id: string; title: string; description: string; category: string; status: TaskStatus; priority: 'Low' | 'Normal' | 'High';
+  assigneeId: string | null; assigneeName: string | null; createdById: string | null; createdByName: string | null;
+  dueDate: string | null; focusDate: string | null; dropId: string | null; dropName: string | null; runId: string | null; runName: string | null;
+  supplierId: string | null; supplierName: string | null; commentCount: number; doneAt: string | null; createdAt: string; updatedAt: string;
+};
+export type TaskComment = { id: string; taskId: string; authorId: string | null; authorName: string | null; body: string; createdAt: string };
+export type TaskMeta = { categories: string[]; statuses: TaskStatus[]; priorities: string[]; today: string };
+export type Mine = { tasks: Task[]; items: { id: string; title: string; status: string; dueDate: string | null; dropName: string }[]; steps: { id: string; title: string; status: string; dueDate: string | null; channel: string; dropName: string | null }[]; today: string };
+export type Notice = { id: string; kind: string; title: string; body: string; link: string; actorName: string | null; readAt: string | null; createdAt: string };
+export type NotifyPrefs = { notifyEmail: boolean; notifyPush: boolean; notifyDaily: boolean; pushDevices: number; emailReady: boolean };

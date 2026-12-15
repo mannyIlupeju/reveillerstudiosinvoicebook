@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { api } from '../lib/api';
 import { useAuth, useBooks, useToast } from '../lib/store';
 import type { Settings } from '../lib/types';
+import NotifySettings from '../components/NotifySettings';
 
 type Log = { id: string; userName: string; summary: string; at: string };
 
@@ -29,6 +30,7 @@ export default function SettingsPage() {
 
   return (
     <>
+      <NotifySettings />
       {s && (
         <section className="panel">
           <div className="panel-h"><div><h2>Business details</h2><p>Shown on the invoices your clients see.</p></div></div>

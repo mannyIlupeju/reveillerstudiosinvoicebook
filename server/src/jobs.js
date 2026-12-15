@@ -2,6 +2,7 @@ import { q, tx, newId, isUniqueViolation } from './db.js';
 import { today, nextCycle, audit, money } from './util.js';
 import { shopifyConfigured, draftOrderPaymentStatus } from './shopify.js';
 import { maybeSendWeeklyDigest } from './digest.js';
+import { sendReminders, sendDailyEmails } from './reminders.js';
 import { syncInventory } from './inventory.js';
 import { toCad } from './fx.js';
 
@@ -99,6 +100,8 @@ export async function runJobs() {
     const p = await syncShopifyInvoices();
     await syncInventory();
     await maybeSendWeeklyDigest().catch((e) => console.error('weekly digest failed:', e.message));
+    await sendReminders().catch((e) => console.error('reminders failed:', e.message));
+    await sendDailyEmails().catch((e) => console.error('daily emails failed:', e.message));
     await q('DELETE FROM sessions WHERE expires_at < now()');
     if (r || p) console.log(`jobs: ${r} recurring logged, ${p} Shopify payments recorded`);
   } catch (e) {

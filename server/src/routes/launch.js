@@ -4,6 +4,13 @@ import { q, one, newId } from '../db.js';
 import { ah, parse, HttpError, audit, today, DATE_RE } from '../util.js';
 import { requireRole } from '../auth.js';
 import { weekSummary, digestHtml, sendDigest, emailConfigured } from '../digest.js';
+import { notify } from '../notify.js';
+
+const fmtDay = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+async function tellOwner(actor, ownerId, title, dueDate, where, link, entity, entityId) {
+  if (!ownerId) return;
+  await notify([ownerId], { kind: 'assigned', title: `${actor.name} assigned you: ${title}`, body: `${where}${dueDate ? ` · due ${fmtDay(dueDate)}` : ''}`, link, actorId: actor.id, entity, entityId });
+}
 
 export const DROP_STATUSES = ['Planning', 'In progress', 'Launched', 'Cancelled'];
 export const ITEM_KINDS = ['Product', 'Trims & packaging', 'Content & shoot', 'Website & shop', 'Operations', 'Other'];
@@ -99,6 +106,8 @@ r.post('/launch-items', requireRole('EDITOR'), ah(async (req, res) => {
            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11, CASE WHEN $5 = 'Done' THEN now() END)`,
     [id, b.dropId, b.title, b.kind || 'Product', b.status || 'Not started', b.ownerId ?? null, b.dueDate ?? null, b.waitingOn || '', b.runId ?? null, b.supplierId ?? null, b.notes || '']);
   await audit(req.user.id, 'create', 'launch_item', id, `Launch item “${b.title}”`);
+  const dropName = (await one('SELECT name FROM drops WHERE id = $1', [b.dropId]))?.name || 'Launch';
+  await tellOwner(req.user, b.ownerId, b.title, b.dueDate, `Launch item for ${dropName}`, `/launch?drop=${b.dropId}`, 'launch_item', id);
   res.status(201).json({ item: await one(`${SELECT_ITEMS} WHERE i.id = $1`, [id]) });
 }));
 r.patch('/launch-items/:id', requireRole('EDITOR'), ah(async (req, res) => {
@@ -110,6 +119,10 @@ r.patch('/launch-items/:id', requireRole('EDITOR'), ah(async (req, res) => {
   await q(`UPDATE launch_items SET drop_id=$2, title=$3, kind=$4, status=$5, owner_id=$6, due_date=$7, waiting_on=$8, run_id=$9, supplier_id=$10, notes=$11,
              done_at = CASE WHEN $5 = 'Done' THEN COALESCE(done_at, now()) ELSE NULL END, updated_at=now() WHERE id=$1`,
     [prev.id, n.dropId, n.title, n.kind, n.status, n.ownerId, n.dueDate, n.waitingOn, n.runId, n.supplierId, n.notes]);
+  if (b.ownerId !== undefined && b.ownerId && b.ownerId !== prev.ownerId) {
+    const dropName = (await one('SELECT name FROM drops WHERE id = $1', [n.dropId]))?.name || 'Launch';
+    await tellOwner(req.user, b.ownerId, n.title, n.dueDate, `Launch item for ${dropName}`, `/launch?drop=${n.dropId}`, 'launch_item', prev.id);
+  }
   if (b.status && b.status !== prev.status) {
     await audit(req.user.id, 'update', 'launch_item', prev.id, `“${n.title}”: ${prev.status} → ${n.status}`);
     if (['Done', 'Blocked'].includes(n.status)) await logUpdate(req.user.id, `${n.title}: ${n.status === 'Done' ? 'done' : `blocked${n.waitingOn ? ` (waiting on ${n.waitingOn})` : ''}`}`, { dropId: n.dropId, runId: n.runId, supplierId: n.supplierId });
@@ -158,6 +171,7 @@ r.post('/marketing', requireRole('EDITOR'), ah(async (req, res) => {
   const id = newId();
   await q(`INSERT INTO marketing_steps (id, ${STEP_COLS.join(', ')}) VALUES ($1, ${STEP_COLS.map((_, k) => `$${k + 2}`).join(', ')})`, [id, ...stepVals(b)]);
   await audit(req.user.id, 'create', 'marketing', id, `Marketing step “${b.title}”`);
+  await tellOwner(req.user, b.ownerId, b.title, b.dueDate, `Marketing · ${b.channel || 'Instagram'}`, '/marketing', 'marketing', id);
   res.status(201).json({ step: await one(`${SELECT_STEPS} WHERE m.id = $1`, [id]) });
 }));
 r.patch('/marketing/:id', requireRole('EDITOR'), ah(async (req, res) => {
@@ -167,6 +181,7 @@ r.patch('/marketing/:id', requireRole('EDITOR'), ah(async (req, res) => {
   const n = { ...prev, ...Object.fromEntries(Object.entries(b).filter(([, v]) => v !== undefined)) };
   await exists('drops', n.dropId, 'drop'); await exists('users', n.ownerId, 'teammate');
   await q(`UPDATE marketing_steps SET ${STEP_COLS.map((c, k) => `${c}=$${k + 2}`).join(', ')}, updated_at=now() WHERE id=$1`, [prev.id, ...stepVals(n)]);
+  if (b.ownerId !== undefined && b.ownerId && b.ownerId !== prev.ownerId) await tellOwner(req.user, b.ownerId, n.title, n.dueDate, `Marketing · ${n.channel}`, '/marketing', 'marketing', prev.id);
   if (b.status && b.status !== prev.status) await audit(req.user.id, 'update', 'marketing', prev.id, `“${n.title}”: ${prev.status} → ${n.status}`);
   res.json({ step: await one(`${SELECT_STEPS} WHERE m.id = $1`, [prev.id]) });
 }));

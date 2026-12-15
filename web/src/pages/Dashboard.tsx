@@ -8,6 +8,7 @@ import TxnTable from '../components/TxnTable';
 import TxnModal from '../components/TxnModal';
 import ProductionBoard from '../components/ProductionBoard';
 import ThisWeek from '../components/ThisWeek';
+import MyFocus from '../components/MyFocus';
 import { STAGE_LABEL, STAGE_PILL, ago, isLate, useOrderSummary } from '../lib/orders';
 import type { Txn } from '../lib/types';
 
@@ -26,6 +27,7 @@ export default function Dashboard({ onAdd }: { onAdd: () => void }) {
 
   return (
     <>
+      <MyFocus />
       {!txns.length && (
         <section className="welcome">
           <h2>Start your books</h2>

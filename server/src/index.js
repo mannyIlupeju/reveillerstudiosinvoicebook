@@ -18,6 +18,7 @@ import orderRoutes from './routes/orders.js';
 import stockRoutes, { stockPhotos } from './routes/stock.js';
 import costRoutes from './routes/costs.js';
 import launchRoutes from './routes/launch.js';
+import taskRoutes from './routes/tasks.js';
 import { runJobs } from './jobs.js';
 
 const app = express();
@@ -70,12 +71,14 @@ app.use('/api/stock', stockRoutes);
 app.use('/api/stock-photos', stockPhotos);
 app.use('/api', costRoutes);
 app.use('/api', launchRoutes);
+app.use('/api', taskRoutes);
 app.use('/api/fx', fxRoutes);
 app.use('/api/settings', settings);
 app.use('/api/activity', activity);
 app.use('/api', (_req, _res, next) => next(new HttpError(404, 'Not found.')));
 
 if (fs.existsSync(webDist)) {
+  app.get('/sw.js', (_req, res) => { res.set('Cache-Control', 'no-cache'); res.sendFile(path.join(webDist, 'sw.js')); });
   app.use(express.static(webDist, { index: false, maxAge: '1h' }));
   app.get('*', (_req, res) => res.sendFile(path.join(webDist, 'index.html')));
 }
