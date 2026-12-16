@@ -1,8 +1,9 @@
 // Products in a drop and where each one is in production. Each stage works itself out from CRM data
 // (runs, payments, Shopify, marketing) and can be overridden by hand. Target dates count back from launch.
 import { Router } from 'express';
+import multer from 'multer';
 import { z } from 'zod';
-import { q, one, newId, tx } from '../db.js';
+import { q, one, newId, tx, pool } from '../db.js';
 import { ah, parse, HttpError, audit, today, DATE_RE } from '../util.js';
 import { requireRole } from '../auth.js';
 
@@ -49,7 +50,8 @@ function autoStages(p, runs, pays, shop, steps) {
 export async function productsForDrop(dropId) {
   const drop = await one('SELECT * FROM drops WHERE id = $1', [dropId]);
   if (!drop) throw new HttpError(404, 'Drop not found.');
-  const products = await q('SELECT * FROM drop_products WHERE drop_id = $1 ORDER BY sort, created_at', [dropId]);
+  const products = await q(`SELECT id, drop_id, name, kind, shopify_product_id, notes, sort, created_at, image_type IS NOT NULL AS has_image, image_at
+    FROM drop_products WHERE drop_id = $1 ORDER BY sort, created_at`, [dropId]);
   if (!products.length) return { drop, products: [] };
   const ids = products.map((p) => p.id);
   const runs = await q(`SELECT r.id, r.name, r.status, r.date, r.supplier_id, r.product_id, r.run_role, r.quoted_amount_cents, r.quoted_currency, s.name AS supplier_name
@@ -90,7 +92,8 @@ export async function productsForDrop(dropId) {
       progress: Math.round((stages.filter((s) => s.done).length / STAGES.length) * 100),
       late: stages.some((s) => s.late),
       runs: myRuns.map((r) => ({ id: r.id, name: r.name, status: r.status, role: r.runRole, supplierName: r.supplierName, paid: pays.filter((x) => x.runId === r.id).reduce((a, x) => a + Number(x.amountCents), 0) })),
-      shopify: myShop, imageUrl: myShop?.imageUrl || null,
+      shopify: myShop,
+      imageUrl: p.hasImage ? `/api/product-images/${p.id}?v=${new Date(p.imageAt).getTime()}` : myShop?.imageUrl || null,
       marketing: steps.filter((m) => m.productId === p.id).map((m) => ({ id: m.id, title: m.title, status: m.status, dueDate: m.dueDate })),
     };
   });
@@ -205,6 +208,30 @@ r.post('/products/:id/move', requireRole('EDITOR'), ah(async (req, res) => {
   });
   await audit(req.user.id, 'update', 'drop_product', p.id, `Moved “${p.name}” to ${stage === 'done' ? 'complete' : STAGES[to].label}`);
   res.json({ ok: true });
+}));
+
+// ---------- product picture ----------
+const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 8 * 1024 * 1024, files: 1 } });
+r.put('/products/:id/image', requireRole('EDITOR'), upload.single('file'), ah(async (req, res) => {
+  const f = req.file;
+  if (!f) throw new HttpError(400, 'No picture was attached.');
+  if (!PHOTO_TYPES.includes(f.mimetype)) throw new HttpError(400, 'Pictures must be JPG, PNG or WebP.');
+  const p = await one('UPDATE drop_products SET image = $2, image_type = $3, image_at = now() WHERE id = $1 RETURNING id', [req.params.id, f.buffer, f.mimetype]);
+  if (!p) throw new HttpError(404, 'Product not found.');
+  res.json({ ok: true });
+}));
+r.delete('/products/:id/image', requireRole('EDITOR'), ah(async (req, res) => {
+  await q('UPDATE drop_products SET image = NULL, image_type = NULL, image_at = NULL WHERE id = $1', [req.params.id]);
+  res.json({ ok: true });
+}));
+r.get('/product-images/:id', ah(async (req, res) => {
+  const { rows } = await pool.query('SELECT image, image_type FROM drop_products WHERE id = $1 AND image IS NOT NULL', [req.params.id]);
+  if (!rows[0]) throw new HttpError(404, 'No picture.');
+  res.set('Content-Type', rows[0].image_type);
+  res.set('Cache-Control', 'private, max-age=604800, immutable');
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.send(rows[0].image);
 }));
 
 export default r;

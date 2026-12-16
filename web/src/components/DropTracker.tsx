@@ -4,6 +4,7 @@ import Modal from './Modal';
 import { api } from '../lib/api';
 import { useToast } from '../lib/store';
 import { daysBetween, longDate, shortDate } from '../lib/launch';
+import { shrinkPhoto } from '../lib/photos';
 import type { Drop, DropProduct, ProductStage, TrackerData } from '../lib/types';
 
 type View = 'lines' | 'board' | 'timeline';
@@ -278,18 +279,41 @@ function ProductModal({ data, product, editor, onClose, onSaved, onMove }: {
   const [roles, setRoles] = useState<Record<string, '' | 'SAMPLE' | 'BULK'>>(() =>
     Object.fromEntries(data.runs.filter((r) => product && r.productId === product.id).map((r) => [r.id, r.runRole || 'BULK'])));
   const [showAll, setShowAll] = useState(false);
+  const [pic, setPic] = useState<File | null>(null);
+  const [picUrl, setPicUrl] = useState<string | null>(product?.imageUrl || null);
+  const [dropPic, setDropPic] = useState(false);
+  const choose = async (f?: File) => {
+    if (!f) return;
+    const small = await shrinkPhoto(f, 900, 0.88).catch(() => f);
+    setPic(small); setDropPic(false); setPicUrl(URL.createObjectURL(small));
+  };
   const free = data.runs.filter((r) => !r.productId || r.productId === product?.id);
   const shown = showAll ? free : free.filter((r) => roles[r.id] || r.status !== 'Closed');
   const save = async () => {
     const body = { name: name.trim(), kind, notes, shopifyProductId: shop || null, runs: Object.entries(roles).filter(([, v]) => v).map(([id, role]) => ({ id, role })) };
-    if (product) await api(`/products/${product.id}`, { method: 'PATCH', body }); else await api(`/drops/${data.drop.id}/products`, { body });
-    onSaved(); toast(product ? 'Product saved' : 'Product added');
+    let id = product?.id;
+    if (product) await api(`/products/${product.id}`, { method: 'PATCH', body }); else id = (await api<{ id: string }>(`/drops/${data.drop.id}/products`, { body })).id;
+    let picFailed = false;
+    if (pic && id) { const form = new FormData(); form.append('file', pic, pic.name || 'picture.jpg'); await api(`/products/${id}/image`, { method: 'PUT', form }).catch(() => { picFailed = true; }); }
+    else if (dropPic && id) await api(`/products/${id}/image`, { method: 'DELETE' }).catch(() => {});
+    onSaved(); toast(picFailed ? 'Saved, but the picture didn’t upload. Try again.' : product ? 'Product saved' : 'Product added');
   };
   const remove = async () => { if (!product) return; await api(`/products/${product.id}`, { method: 'DELETE' }); onSaved(); toast('Product removed'); };
   return (
     <Modal title={product ? product.name : 'Add a product'} onClose={onClose} onSubmit={editor ? save : undefined} onDelete={product && editor ? remove : undefined} deleteLabel="Remove from drop" submitLabel={product ? 'Save' : 'Add product'} wide>
       {editor ? (
         <>
+          <div className="full pic-row">
+            {picUrl ? <img className="pic-big" src={picUrl} alt="" /> : <span className="pic-big ph" aria-hidden="true">{initials(name || '?')}</span>}
+            <div>
+              <span className="lbl">Picture <span className="hint">A mockup now, the sample photo once it arrives.</span></span>
+              <span className="row">
+                <label className="btn small filebtn">Take photo<input type="file" accept="image/*" capture="environment" onChange={(e) => choose(e.target.files?.[0])} /></label>
+                <label className="btn small filebtn">Choose picture<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => choose(e.target.files?.[0])} /></label>
+                {picUrl && <button type="button" className="btn small" onClick={() => { setPic(null); setPicUrl(null); setDropPic(true); }}>Remove</button>}
+              </span>
+            </div>
+          </div>
           <label>Product<input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Midi Skirt" required maxLength={120} autoFocus={!product} /></label>
           <label>Type<select value={kind} onChange={(e) => setKind(e.target.value)}>{data.kinds.map((k) => <option key={k}>{k}</option>)}</select></label>
           {product && (

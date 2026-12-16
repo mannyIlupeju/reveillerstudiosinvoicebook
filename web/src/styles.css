@@ -721,3 +721,9 @@ label.notify-row { cursor: pointer; }
   .tt-row { grid-template-columns: 1fr; }
   .tt-row.tt-head > span:first-child { display: none; }
 }
+.tr-thumb { object-fit: contain; background: #fff; }
+.tr-row .tr-thumb, .tt-row .tr-thumb { width: 48px; height: 48px; }
+.tr-card .tr-thumb { width: 46px; height: 46px; }
+.pic-row { display: flex; gap: 14px; align-items: center; }
+.pic-big { width: 96px; height: 96px; object-fit: contain; background: #fff; border: 1px solid var(--line); flex: none; }
+.pic-big.ph { display: grid; place-items: center; background: var(--bg); color: var(--muted); font: 500 20px var(--display); }
