@@ -154,17 +154,18 @@ const stepBody = z.object({
   revenueCents: z.number().int().min(0).max(1e11).nullable().optional(),
   link: z.string().trim().max(500).refine((v) => !v || /^https?:\/\//i.test(v), 'Links should start with https://').optional(),
   notes: z.string().max(4000).optional(),
+  productId: optId,
 });
-const SELECT_STEPS = `SELECT m.*, u.name AS owner_name, d.name AS drop_name, d.launch_date
-  FROM marketing_steps m LEFT JOIN drops d ON d.id = m.drop_id LEFT JOIN users u ON u.id = m.owner_id`;
+const SELECT_STEPS = `SELECT m.*, u.name AS owner_name, d.name AS drop_name, d.launch_date, dp.name AS product_name
+  FROM marketing_steps m LEFT JOIN drops d ON d.id = m.drop_id LEFT JOIN users u ON u.id = m.owner_id LEFT JOIN drop_products dp ON dp.id = m.product_id`;
 r.get('/marketing', ah(async (req, res) => {
   const rows = req.query.drop ? await q(`${SELECT_STEPS} WHERE m.drop_id = $1 ORDER BY m.due_date NULLS LAST, m.created_at`, [req.query.drop])
     : await q(`${SELECT_STEPS} ORDER BY m.due_date NULLS LAST, m.created_at`);
   res.json({ steps: rows });
 }));
-const STEP_COLS = ['drop_id', 'title', 'purpose', 'why', 'channel', 'format', 'status', 'owner_id', 'due_date', 'spend_cents', 'reach', 'clicks', 'orders', 'revenue_cents', 'link', 'notes'];
+const STEP_COLS = ['drop_id', 'title', 'purpose', 'why', 'channel', 'format', 'status', 'owner_id', 'due_date', 'spend_cents', 'reach', 'clicks', 'orders', 'revenue_cents', 'link', 'notes', 'product_id'];
 const stepVals = (n) => [n.dropId ?? null, n.title, n.purpose || 'Awareness', n.why || '', n.channel || 'Instagram', n.format || 'Post', n.status || 'Planned', n.ownerId ?? null,
-  n.dueDate ?? null, n.spendCents ?? 0, n.reach ?? null, n.clicks ?? null, n.orders ?? null, n.revenueCents ?? null, n.link || '', n.notes || ''];
+  n.dueDate ?? null, n.spendCents ?? 0, n.reach ?? null, n.clicks ?? null, n.orders ?? null, n.revenueCents ?? null, n.link || '', n.notes || '', n.productId ?? null];
 r.post('/marketing', requireRole('EDITOR'), ah(async (req, res) => {
   const b = parse(stepBody, req.body);
   await exists('drops', b.dropId, 'drop'); await exists('users', b.ownerId, 'teammate');

@@ -201,7 +201,7 @@ export type LaunchItem = {
   supplierId: string | null; supplierName: string | null; notes: string; dropName: string; launchDate: string | null;
 };
 export type MarketingStep = {
-  id: string; dropId: string | null; dropName: string | null; title: string; purpose: string; why: string; channel: string; format: string;
+  id: string; dropId: string | null; dropName: string | null; productId?: string | null; productName?: string | null; title: string; purpose: string; why: string; channel: string; format: string;
   status: 'Idea' | 'Planned' | 'In production' | 'Scheduled' | 'Live' | 'Done' | 'Cancelled';
   ownerId: string | null; ownerName: string | null; dueDate: string | null; spendCents: number; reach: number | null; clicks: number | null;
   orders: number | null; revenueCents: number | null; link: string; notes: string;
@@ -232,3 +232,21 @@ export type TaskMeta = { categories: string[]; statuses: TaskStatus[]; prioritie
 export type Mine = { tasks: Task[]; items: { id: string; title: string; status: string; dueDate: string | null; dropName: string }[]; steps: { id: string; title: string; status: string; dueDate: string | null; channel: string; dropName: string | null }[]; today: string };
 export type Notice = { id: string; kind: string; title: string; body: string; link: string; actorName: string | null; readAt: string | null; createdAt: string };
 export type NotifyPrefs = { notifyEmail: boolean; notifyPush: boolean; notifyDaily: boolean; pushDevices: number; emailReady: boolean };
+
+export type StageInfo = { key: string; label: string; short: string; lead: number };
+export type ProductStage = {
+  key: string; label: string; short: string; done: boolean; date: string | null; target: string | null; targetSet: boolean;
+  source: 'auto' | 'manual' | 'implied' | null; state: 'auto' | 'done' | 'not'; note: string; late: boolean;
+};
+export type DropProduct = {
+  id: string; dropId: string; name: string; kind: string; notes: string; shopifyProductId: string | null; sort: number;
+  stages: ProductStage[]; current: number; progress: number; late: boolean; imageUrl: string | null;
+  runs: { id: string; name: string; status: string; role: 'SAMPLE' | 'BULK' | null; supplierName: string | null; paid: number }[];
+  shopify: { title: string; status: string; quantity: number } | null;
+  marketing: { id: string; title: string; status: string; dueDate: string | null }[];
+};
+export type TrackerData = {
+  drop: Drop; products: DropProduct[]; stages: StageInfo[]; kinds: string[]; today: string;
+  runs: { id: string; name: string; status: string; productId: string | null; runRole: 'SAMPLE' | 'BULK' | null; supplierName: string | null }[];
+  shopProducts: { id: string; title: string; status: string }[];
+};

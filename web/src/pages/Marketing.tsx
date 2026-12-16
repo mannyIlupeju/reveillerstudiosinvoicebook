@@ -218,6 +218,12 @@ function StepModal({ step, presetDate, presetDrop, drops, meta, team, onClose, o
   const [revenue, setRevenue] = useState(step?.revenueCents != null ? centsInput(step.revenueCents) : '');
   const [link, setLink] = useState(step?.link || '');
   const [notes, setNotes] = useState(step?.notes || '');
+  const [productId, setProductId] = useState(step?.productId || '');
+  const [products, setProducts] = useState<{ id: string; name: string }[]>([]);
+  useEffect(() => {
+    if (!dropId) { setProducts([]); return; }
+    api<{ products: { id: string; name: string }[] }>(`/drops/${dropId}/products`).then((r) => setProducts(r.products)).catch(() => setProducts([]));
+  }, [dropId]);
   const drop = drops.find((d) => d.id === dropId);
   const int = (v: string) => (v.trim() === '' ? null : Math.max(0, Math.round(Number(v.replace(/[,\s]/g, '')))));
   const save = async () => {
@@ -225,7 +231,7 @@ function StepModal({ step, presetDate, presetDrop, drops, meta, team, onClose, o
     if (!Number.isFinite(sc) || (rc !== null && !Number.isFinite(rc))) throw new Error('Check the spend and revenue amounts.');
     for (const [n, v] of [['Reach', reach], ['Clicks', clicks], ['Orders', orders]]) if (v.trim() && !Number.isFinite(Number(v.replace(/[,\s]/g, '')))) throw new Error(`${n} should be a number.`);
     const body = { title: title.trim(), dropId: dropId || null, purpose, why, channel, format, status, ownerId: ownerId || null, dueDate: dueDate || null,
-      spendCents: sc, reach: int(reach), clicks: int(clicks), orders: int(orders), revenueCents: rc, link: link.trim(), notes };
+      spendCents: sc, reach: int(reach), clicks: int(clicks), orders: int(orders), revenueCents: rc, link: link.trim(), notes, productId: products.some((x) => x.id === productId) ? productId : null };
     if (step) await api(`/marketing/${step.id}`, { method: 'PATCH', body }); else await api('/marketing', { body });
     onSaved(); toast(step ? 'Step updated' : 'Step added');
   };
@@ -236,6 +242,7 @@ function StepModal({ step, presetDate, presetDrop, drops, meta, team, onClose, o
       <label className="full">What goes out<input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Teaser reel: cap close-ups, Launch email, Pop-up at Kensington" autoFocus required maxLength={200} /></label>
       <label>Purpose<select value={purpose} onChange={(e) => setPurpose(e.target.value)}>{meta.purposes.map((p) => <option key={p}>{p}</option>)}</select></label>
       <label>Drop<select value={dropId} onChange={(e) => setDropId(e.target.value)}><option value="">Not tied to a drop</option>{drops.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></label>
+      {products.length > 0 && <label>Product<select value={productId} onChange={(e) => setProductId(e.target.value)}><option value="">The whole drop</option>{products.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>}
       <p className="hint full">{PURPOSE_HELP[purpose]}.</p>
       <label className="full">Why this step<input value={why} onChange={(e) => setWhy(e.target.value)} maxLength={1000} placeholder="What it should do for this drop, e.g. show the curved brim and embroidery up close so people want the cap before launch" /></label>
       <label>Channel<select value={channel} onChange={(e) => setChannel(e.target.value)}>{meta.channels.map((c) => <option key={c}>{c}</option>)}</select></label>

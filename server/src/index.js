@@ -19,6 +19,7 @@ import stockRoutes, { stockPhotos } from './routes/stock.js';
 import costRoutes from './routes/costs.js';
 import launchRoutes from './routes/launch.js';
 import taskRoutes from './routes/tasks.js';
+import productRoutes from './routes/products.js';
 import { runJobs } from './jobs.js';
 
 const app = express();
@@ -72,6 +73,7 @@ app.use('/api/stock-photos', stockPhotos);
 app.use('/api', costRoutes);
 app.use('/api', launchRoutes);
 app.use('/api', taskRoutes);
+app.use('/api', productRoutes);
 app.use('/api/fx', fxRoutes);
 app.use('/api/settings', settings);
 app.use('/api/activity', activity);

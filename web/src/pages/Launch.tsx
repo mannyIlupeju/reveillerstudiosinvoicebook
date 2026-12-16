@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Modal from '../components/Modal';
+import DropTracker from '../components/DropTracker';
 import { api } from '../lib/api';
 import { canEdit, useAuth, useBooks, useToast } from '../lib/store';
 import { STATUS_PILL } from '../lib/format';
@@ -91,6 +92,8 @@ function DropView({ drop, meta, team, editor, onEditDrop, onChanged }: { drop: D
         <div className="tile"><span className="k">Late</span><span className={`v ${late ? 'neg' : ''}`}>{late}</span><span className="s">past their due date</span></div>
         <div className="tile"><span className="k">Waiting or blocked</span><span className={`v ${stuck ? 'warnc' : ''}`}>{stuck}</span><span className="s">on a supplier or someone</span></div>
       </section>
+
+      <DropTracker key={drop.id} drop={drop} editor={editor} />
 
       <section className="panel">
         <div className="panel-h">

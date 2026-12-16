@@ -99,3 +99,12 @@ due today or overdue. Notifications go to:
   automatically and stored in the database; set `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` only to use your own.
 - **Email** when assigned or mentioned, plus an optional morning email of your tasks. Uses the same Resend settings as
   the weekly digest; set `APP_URL` so the emails link back to the task.
+
+## Drop production tracker
+
+On Drops, each product in a drop is tracked through 11 stages: idea, supplier found, sample in production,
+sample approved, deposit paid, bulk in production, bulk paid, shipped, received, live on Shopify and marketing started.
+Switch between Progress (a line per product), Board (drag a product to its stage) and Timeline (stages against the
+launch date). Link each product to its sample and bulk runs and its Shopify product; stages then tick themselves from
+recorded payments, run status, Shopify status and marketing steps. Any stage can be ticked by hand, and target dates
+count back from the launch date unless set by hand.
