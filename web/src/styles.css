@@ -625,7 +625,8 @@ label.notify-row { cursor: pointer; }
 .tr-row.is-late { box-shadow: inset 3px 0 0 var(--crit); padding-left: 10px; }
 .tr-track { display: grid; grid-template-columns: repeat(var(--n), 1fr); list-style: none; margin: 0; padding: 0; }
 .tr-col-h { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1px; }
-.tr-col-h b { font: 500 10.5px var(--display); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.tr-col-h b { font: 500 10px var(--display); text-transform: uppercase; letter-spacing: .03em; color: var(--muted); padding: 0 3px; line-height: 1.15; }
+@media (max-width: 1500px) { .tr-col-h b { font-size: 9px; letter-spacing: .02em; } }
 .tr-col-h small { font: 10.5px var(--mono); color: var(--muted); opacity: .8; min-height: 14px; }
 .tr-stop { position: relative; display: flex; flex-direction: column; align-items: center; }
 .tr-stop::before { content: ""; position: absolute; top: 10px; left: -50%; width: 100%; height: 3px; background: var(--line); z-index: 0; }
